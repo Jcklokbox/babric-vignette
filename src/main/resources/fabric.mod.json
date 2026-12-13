@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "vignette",
+  "version": "${version}",
+  "name": "Vignette",
+  "description": "Adds a 0-100% control for the vanilla vignette intensity.",
+  "authors": [
+    "Babric Mods"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "dev.babric.vignette.VignetteMod"
+    ]
+  },
+  "mixins": [
+    "vignette.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.6-babric.2",
+    "minecraft": "1.0.0-beta.7.3"
+  }
+}

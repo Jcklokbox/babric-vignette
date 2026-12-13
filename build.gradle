@@ -1,0 +1,72 @@
+plugins {
+    id 'babric-loom' version '1.5.2'
+}
+
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_1_8
+
+archivesBaseName = project.archives_base_name
+version = project.mod_version
+group = project.maven_group
+
+loom {
+    gluedMinecraftJar()
+    customMinecraftManifest.set("https://babric.github.io/manifest-polyfill/${minecraft_version}.json")
+    intermediaryUrl.set("https://maven.glass-launcher.net/babric/babric/intermediary/%1\$s/intermediary-%1\$s-v2.jar")
+}
+
+repositories {
+    maven {
+        name = 'Babric'
+        url = 'https://maven.glass-launcher.net/babric'
+    }
+}
+
+// Babric/Loom can expose Minecraft Beta 1.7.3's ASM dependency as a
+// dynamic "*" selector on modern Gradle. The b1.7.3 manifest pins ASM 4.1,
+// so force that exact version for every resolvable configuration.
+configurations.configureEach {
+    resolutionStrategy.force 'org.ow2.asm:asm-all:4.1'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "babric:barn:${project.yarn_mappings}:v2"
+    modImplementation "babric:fabric-loader:${project.loader_version}"
+
+    // Required by the Babric development runtime used by the official b1.7.3 template.
+    implementation "org.slf4j:slf4j-api:1.8.0-beta4"
+    implementation "org.apache.logging.log4j:log4j-slf4j18-impl:2.16.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('dist', Copy) {
+    dependsOn tasks.named('remapJar')
+    from(tasks.named('remapJar').flatMap { it.archiveFile })
+    into layout.projectDirectory.dir('dist')
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('dist')
+}
+
+tasks.named('clean') {
+    doFirst {
+        delete layout.projectDirectory.dir('dist')
+    }
+}
